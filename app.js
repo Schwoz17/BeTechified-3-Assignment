@@ -3,7 +3,7 @@ const app = express();
 app.use(express.json()); // Parse JSON bodies
 
 let todos = [
-  { id: 1, task: 'Learn Node.js', completed: false },
+  { id: 1, task: 'Learn Node.js', completed: true },
   { id: 2, task: 'Build CRUD API', completed: false },
 ];
 
@@ -12,8 +12,31 @@ app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
 
+app.get('/todos/active', (req,res) => {
+  const activeTodos = todos.filter((t) => t.completed === false);
+
+  res.status(200).json(activeTodos);
+});
+
+app.get('/todos/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const todo = todos.find((t) => t.id === id);
+
+  if (!todo) {
+    return res.status(404).json({ message: 'Todo not found' });
+  };
+
+  res.status(200).json(todo); // Send array as JSON
+});
+
 // POST New – Create
 app.post('/todos', (req, res) => {
+  const {task} = req.body;
+
+  if (!task || task.length <= 2) {
+    return res.status(400).json({message : 'Please provide the task'});
+  };
+
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
@@ -46,5 +69,5 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
+const PORT = 5000;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
